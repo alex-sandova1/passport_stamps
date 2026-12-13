@@ -1,8 +1,6 @@
 package com.example.stampfolio.ui.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -22,20 +20,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -45,7 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.stampfolio.ui.theme.AgedGold
 import com.example.stampfolio.ui.theme.BurgundyPrimary
-import com.example.stampfolio.ui.theme.BurgundyLight
 import com.example.stampfolio.ui.theme.CharcoalMuted
 import com.example.stampfolio.ui.theme.EspressoText
 import com.example.stampfolio.ui.theme.GoldLeaf
@@ -222,8 +215,7 @@ fun VintageTextField(
 private fun EspressoTokenColor() = EspressoText
 
 /**
- * Reusable VintageCard / PassportCoverContainer with leather texture/gradient, subtle gold border,
- * and crest-like decorative header mimicking a physical passport.
+ * Reusable PassportCoverContainer backed by PassportSurface (Cover state).
  */
 @Composable
 fun PassportCoverContainer(
@@ -232,93 +224,17 @@ fun PassportCoverContainer(
     subtitle: String = "TRAVELER'S REPUBLIK",
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .shadow(8.dp, RoundedCornerShape(12.dp))
-            .border(2.dp, AgedGold, RoundedCornerShape(12.dp)),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = BurgundyPrimary
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            BurgundyPrimary,
-                            BurgundyPrimary.copy(alpha = 0.85f),
-                            LeatherBrown.copy(alpha = 0.9f)
-                        )
-                    )
-                )
-                .padding(24.dp)
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                // Crest / Emblem decoration
-                Box(
-                    modifier = Modifier
-                        .size(64.dp)
-                        .border(1.5.dp, AgedGold, RoundedCornerShape(32.dp))
-                        .background(BurgundyPrimary, RoundedCornerShape(32.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Verified,
-                        contentDescription = "Passport Crest",
-                        tint = AgedGold,
-                        modifier = Modifier.size(36.dp)
-                    )
-                }
-                
-                Spacer(modifier = Modifier.height(16.dp))
-                
-                Text(
-                    text = title.uppercase(),
-                    style = MaterialTheme.typography.headlineLarge.copy(
-                        fontFamily = FontFamily.Serif,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 2.5.sp
-                    ),
-                    color = AgedGold
-                )
-                
-                Text(
-                    text = subtitle.uppercase(),
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontFamily = FontFamily.Serif,
-                        letterSpacing = 1.5.sp
-                    ),
-                    color = ParchmentCream.copy(alpha = 0.8f)
-                )
-                
-                Spacer(modifier = Modifier.height(20.dp))
-                
-                // Content section with parchment/card overlay or contrasting panel
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
-                    color = ParchmentCream,
-                    border = BorderStroke(1.dp, GoldLeaf)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        content = content
-                    )
-                }
-            }
-        }
-    }
+    PassportSurface(
+        modifier = modifier,
+        state = PassportSurfaceState.Cover,
+        title = title,
+        subtitle = subtitle,
+        content = content
+    )
 }
 
 /**
- * Reusable VintageCard for inner passport pages or stamps.
+ * Reusable VintageCard backed by PassportSurface (PaperPage state).
  */
 @Composable
 fun VintageCard(
@@ -326,33 +242,12 @@ fun VintageCard(
     title: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .shadow(4.dp, RoundedCornerShape(8.dp))
-            .border(1.dp, GoldLeaf, RoundedCornerShape(8.dp)),
-        shape = RoundedCornerShape(8.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = ParchmentCream
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            if (title != null) {
-                Text(
-                    text = title.uppercase(),
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.2.sp
-                    ),
-                    color = EspressoText,
-                    modifier = Modifier.padding(bottom = 12.dp)
-                )
-            }
-            content()
-        }
-    }
+    PassportSurface(
+        modifier = modifier,
+        state = PassportSurfaceState.PaperPage,
+        title = title,
+        content = content
+    )
 }
 
 // ==================== PREVIEWS ====================
@@ -403,7 +298,7 @@ fun VintageTextFieldPreview() {
 @Composable
 fun PassportCoverPreview() {
     StampfolioTheme {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Box(modifier = Modifier.size(360.dp, 640.dp).padding(16.dp)) {
             PassportCoverContainer {
                 Text(
                     text = "Welcome to Keepsake Passport. Please present your credentials.",

@@ -7,11 +7,14 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -43,6 +46,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.stampfolio.ui.components.PassportCoverContainer
@@ -51,6 +55,7 @@ import com.example.stampfolio.ui.components.VintageButtonStyle
 import com.example.stampfolio.ui.components.VintageCard
 import com.example.stampfolio.ui.components.VintageTextField
 import com.example.stampfolio.ui.theme.EspressoText
+import com.example.stampfolio.ui.theme.ParchmentCream
 import com.example.stampfolio.ui.theme.StampfolioTheme
 
 val CountryList = listOf(
@@ -104,20 +109,22 @@ fun RegistrationScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.safeDrawing)
                         .verticalScroll(scrollState)
-                        .padding(32.dp)
-                        .navigationBarsPadding()
-                        .padding(bottom = 64.dp),
-                    horizontalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterHorizontally),
+                        .padding(24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxWidth(),
+                            .fillMaxHeight(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         PassportCoverContainer(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .fillMaxHeight(),
                             title = "Keepsake Passport",
                             subtitle = "Citizen Passport Application"
                         ) {
@@ -126,7 +133,7 @@ fun RegistrationScreen(
                                 style = MaterialTheme.typography.bodyMedium.copy(
                                     fontFamily = FontFamily.Serif
                                 ),
-                                color = EspressoText
+                                color = ParchmentCream
                             )
                         }
                     }
@@ -134,10 +141,15 @@ fun RegistrationScreen(
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxWidth(),
+                            .fillMaxHeight(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        VintageCard(title = "Application Form") {
+                        VintageCard(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .fillMaxHeight(),
+                            title = "Application Form"
+                        ) {
                             RegistrationFormContent(
                                 regState = regState,
                                 passwordVisible = passwordVisible,
@@ -155,32 +167,32 @@ fun RegistrationScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(scrollState)
-                        .padding(16.dp)
-                        .navigationBarsPadding()
-                        .padding(bottom = 64.dp),
-                    contentAlignment = Alignment.Center
+                        .windowInsetsPadding(WindowInsets.safeDrawing)
+                        .padding(12.dp)
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
+                    PassportCoverContainer(
+                        modifier = Modifier.fillMaxSize(),
+                        title = "Keepsake Passport",
+                        subtitle = "Citizen Passport Application"
                     ) {
-                        PassportCoverContainer(
-                            title = "Keepsake Passport",
-                            subtitle = "Citizen Passport Application"
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(scrollState)
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
                         ) {
                             Text(
                                 text = "Complete your credentials to request an official Keepsake Passport identity book.",
                                 style = MaterialTheme.typography.bodyMedium.copy(
                                     fontFamily = FontFamily.Serif
                                 ),
-                                color = EspressoText
+                                color = ParchmentCream,
+                                textAlign = TextAlign.Center
                             )
 
-                            Spacer(modifier = Modifier.height(16.dp))
+                            Spacer(modifier = Modifier.height(12.dp))
 
                             RegistrationFormContent(
                                 regState = regState,
@@ -394,29 +406,23 @@ fun RegistrationScreenPreview() {
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                contentAlignment = Alignment.Center
+            PassportCoverContainer(
+                title = "Keepsake Passport",
+                subtitle = "Citizen Passport Application"
             ) {
-                PassportCoverContainer(
-                    title = "Keepsake Passport",
-                    subtitle = "Citizen Passport Application"
-                ) {
-                    Text(
-                        text = "Complete your credentials to request an official Keepsake Passport identity book.",
-                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Serif),
-                        color = EspressoText
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    VintageButton(
-                        onClick = {},
-                        text = "Issue Passport",
-                        modifier = Modifier.fillMaxWidth(),
-                        style = VintageButtonStyle.BURGUNDY_EMBOSSED
-                    )
-                }
+                Text(
+                    text = "Complete your credentials to request an official Keepsake Passport identity book.",
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Serif),
+                    color = ParchmentCream,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                VintageButton(
+                    onClick = {},
+                    text = "Issue Passport",
+                    modifier = Modifier.fillMaxWidth(),
+                    style = VintageButtonStyle.BURGUNDY_EMBOSSED
+                )
             }
         }
     }

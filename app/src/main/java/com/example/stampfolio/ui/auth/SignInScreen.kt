@@ -1,16 +1,18 @@
 package com.example.stampfolio.ui.auth
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -36,6 +38,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.stampfolio.ui.components.PassportCoverContainer
@@ -44,6 +47,7 @@ import com.example.stampfolio.ui.components.VintageButtonStyle
 import com.example.stampfolio.ui.components.VintageCard
 import com.example.stampfolio.ui.components.VintageTextField
 import com.example.stampfolio.ui.theme.EspressoText
+import com.example.stampfolio.ui.theme.ParchmentCream
 import com.example.stampfolio.ui.theme.StampfolioTheme
 
 @Composable
@@ -72,17 +76,16 @@ fun SignInScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.safeDrawing)
                         .verticalScroll(scrollState)
-                        .padding(32.dp)
-                        .navigationBarsPadding()
-                        .padding(bottom = 64.dp),
+                        .padding(32.dp),
                     horizontalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxWidth(),
+                            .fillMaxHeight(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         PassportCoverContainer(
@@ -94,7 +97,7 @@ fun SignInScreen(
                                 style = MaterialTheme.typography.bodyMedium.copy(
                                     fontFamily = FontFamily.Serif
                                 ),
-                                color = EspressoText
+                                color = ParchmentCream
                             )
                         }
                     }
@@ -102,7 +105,7 @@ fun SignInScreen(
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxWidth(),
+                            .fillMaxHeight(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         VintageCard(title = "Traveler Authentication") {
@@ -118,45 +121,38 @@ fun SignInScreen(
                     }
                 }
             } else {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(scrollState)
-                        .padding(16.dp)
-                        .navigationBarsPadding()
-                        .padding(bottom = 64.dp),
-                    contentAlignment = Alignment.Center
+                PassportCoverContainer(
+                    title = "Keepsake Passport",
+                    subtitle = "Port of Entry & Verification"
                 ) {
                     Column(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 24.dp),
+                            .fillMaxSize()
+                            .windowInsetsPadding(WindowInsets.safeDrawing)
+                            .verticalScroll(scrollState)
+                            .padding(horizontal = 16.dp, vertical = 24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        PassportCoverContainer(
-                            title = "Keepsake Passport",
-                            subtitle = "Port of Entry & Verification"
-                        ) {
-                            Text(
-                                text = "Please authenticate your travel credentials to inspect your passport registry.",
-                                style = MaterialTheme.typography.bodyMedium.copy(
-                                    fontFamily = FontFamily.Serif
-                                ),
-                                color = EspressoText
-                            )
+                        Text(
+                            text = "Please authenticate your travel credentials to inspect your passport registry.",
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontFamily = FontFamily.Serif
+                            ),
+                            color = ParchmentCream,
+                            textAlign = TextAlign.Center
+                        )
 
-                            Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(16.dp))
 
-                            SignInFormContent(
-                                signInState = signInState,
-                                passwordVisible = passwordVisible,
-                                onPasswordVisibilityChanged = { passwordVisible = it },
-                                viewModel = viewModel,
-                                onNavigateToRegistration = onNavigateToRegistration,
-                                onLoginSuccess = onLoginSuccess
-                            )
-                        }
+                        SignInFormContent(
+                            signInState = signInState,
+                            passwordVisible = passwordVisible,
+                            onPasswordVisibilityChanged = { passwordVisible = it },
+                            viewModel = viewModel,
+                            onNavigateToRegistration = onNavigateToRegistration,
+                            onLoginSuccess = onLoginSuccess
+                        )
                     }
                 }
             }
@@ -245,29 +241,23 @@ fun SignInScreenPreview() {
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                contentAlignment = Alignment.Center
+            PassportCoverContainer(
+                title = "Keepsake Passport",
+                subtitle = "Port of Entry & Verification"
             ) {
-                PassportCoverContainer(
-                    title = "Keepsake Passport",
-                    subtitle = "Port of Entry & Verification"
-                ) {
-                    Text(
-                        text = "Please authenticate your travel credentials to inspect your passport registry.",
-                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Serif),
-                        color = EspressoText
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    VintageButton(
-                        onClick = {},
-                        text = "Present Passport",
-                        modifier = Modifier.fillMaxWidth(),
-                        style = VintageButtonStyle.BURGUNDY_EMBOSSED
-                    )
-                }
+                Text(
+                    text = "Please authenticate your travel credentials to inspect your passport registry.",
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Serif),
+                    color = ParchmentCream,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                VintageButton(
+                    onClick = {},
+                    text = "Present Passport",
+                    modifier = Modifier.fillMaxWidth(),
+                    style = VintageButtonStyle.BURGUNDY_EMBOSSED
+                )
             }
         }
     }
