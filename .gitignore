@@ -1,0 +1,20 @@
+# Built application files
+*.apk
+*.aar
+*.aab
+
+# IntelliJ / Android Studio / Agent metadata
+.idea/
+.agent/
+.artifacts/
+*.iml
+.gradle
+/local.properties
+.DS_Store
+
+# Build directories
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
