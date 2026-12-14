@@ -1,10 +1,8 @@
 package com.example.stampfolio.ui.components
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Verified
@@ -23,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -53,10 +52,17 @@ enum class PassportSurfaceState {
     PaperPage
 }
 
+private val PassportSurfaceShape = RoundedCornerShape(10.dp)
+private val CoverLeatherHighlight = Color(0xFF351F14)
+private val PaperPageBase = Color(0xFFF4EDE0)
+private val PaperVignetteEdge = Color(0xFF3D2314).copy(alpha = 0.22f)
+private val SpineShadowDark = Color(0xFF2C1D11).copy(alpha = 0.3f)
+private val SpineShadowMid = Color(0xFF2C1D11).copy(alpha = 0.1f)
+
 /**
  * A reusable Jetpack Compose wrapper composable that renders a vintage passport surface
- * supporting two states (Cover and PaperPage) with pure Compose Canvas, radial vignettes,
- * dashed stitched borders, and spine shadows, dynamically proportioned across all screen sizes.
+ * supporting two states (Cover and PaperPage) with cached draw brushes, radial vignettes,
+ * dashed stitched borders, and spine shadows.
  */
 @Composable
 fun PassportSurface(
@@ -66,163 +72,153 @@ fun PassportSurface(
     subtitle: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    BoxWithConstraints(
+    Box(
         modifier = modifier
-    ) {
-        val width = maxWidth
-        val height = maxHeight
-        val density = androidx.compose.ui.platform.LocalDensity.current
-
-        val cornerRadius = with(density) { (width * 0.02f).toPx() }
-        val shape = RoundedCornerShape(width * 0.02f)
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .shadow(8.dp, shape)
-                .clip(shape)
-        ) {
-            // Pure Compose Canvas for background, vignettes, spine shadow, and stitched border
-            Canvas(modifier = Modifier.matchParentSize()) {
+            .shadow(8.dp, PassportSurfaceShape)
+            .clip(PassportSurfaceShape)
+            .drawWithCache {
                 val w = size.width
                 val h = size.height
+                val cornerRadiusPx = 10.dp.toPx()
 
                 when (state) {
                     PassportSurfaceState.Cover -> {
-                        val center = Offset(w / 2f, h / 2f)
-                        val radius = maxOf(w, h) * 0.8f
                         val coverBrush = Brush.radialGradient(
                             colors = listOf(
-                                Color(0xFF351F14), // Rich warm leather center
+                                CoverLeatherHighlight,
                                 LeatherBrown,
                                 LeatherDark
                             ),
-                            center = center,
-                            radius = radius
-                        )
-                        drawRect(brush = coverBrush)
-
-                        // Proportional stitched border inset (3.5% of width)
-                        val inset = w * 0.035f
-                        val strokeWidth = w * 0.0035f
-                        val dashEffect = PathEffect.dashPathEffect(floatArrayOf(w * 0.025f, w * 0.02f), 0f)
-
-                        drawRoundRect(
-                            color = AgedGold,
-                            topLeft = Offset(inset, inset),
-                            size = Size(w - (inset * 2), h - (inset * 2)),
-                            cornerRadius = CornerRadius(cornerRadius, cornerRadius),
-                            style = Stroke(width = strokeWidth, pathEffect = dashEffect)
-                        )
-                    }
-                    PassportSurfaceState.PaperPage -> {
-                        val parchmentColor = Color(0xFFF4EDE0)
-                        drawRect(color = parchmentColor)
-
-                        val cornerVignette = Brush.radialGradient(
-                            colors = listOf(Color.Transparent, Color(0xFF3D2314).copy(alpha = 0.22f)),
                             center = Offset(w / 2f, h / 2f),
-                            radius = maxOf(w, h) * 0.75f
+                            radius = maxOf(w, h).coerceAtLeast(1f) * 0.8f
                         )
-                        drawRect(brush = cornerVignette)
+                        val inset = w * 0.035f
+                        val stroke = Stroke(
+                            width = (w * 0.0035f).coerceAtLeast(1.dp.toPx()),
+                            pathEffect = PathEffect.dashPathEffect(
+                                floatArrayOf(w * 0.025f, w * 0.02f),
+                                0f
+                            )
+                        )
+                        val borderTopLeft = Offset(inset, inset)
+                        val borderSize = Size(
+                            (w - inset * 2).coerceAtLeast(0f),
+                            (h - inset * 2).coerceAtLeast(0f)
+                        )
+                        val borderCorner = CornerRadius(cornerRadiusPx, cornerRadiusPx)
 
+                        onDrawBehind {
+                            drawRect(brush = coverBrush)
+                            drawRoundRect(
+                                color = AgedGold,
+                                topLeft = borderTopLeft,
+                                size = borderSize,
+                                cornerRadius = borderCorner,
+                                style = stroke
+                            )
+                        }
+                    }
+
+                    PassportSurfaceState.PaperPage -> {
+                        val cornerVignette = Brush.radialGradient(
+                            colors = listOf(Color.Transparent, PaperVignetteEdge),
+                            center = Offset(w / 2f, h / 2f),
+                            radius = maxOf(w, h).coerceAtLeast(1f) * 0.75f
+                        )
                         val spineWidth = w * 0.12f
                         val spineBrush = Brush.horizontalGradient(
                             colors = listOf(
-                                Color(0xFF2C1D11).copy(alpha = 0.3f),
-                                Color(0xFF2C1D11).copy(alpha = 0.1f),
+                                SpineShadowDark,
+                                SpineShadowMid,
                                 Color.Transparent
                             ),
                             startX = 0f,
-                            endX = spineWidth
+                            endX = spineWidth.coerceAtLeast(1f)
                         )
-                        drawRect(
-                            brush = spineBrush,
-                            topLeft = Offset(0f, 0f),
-                            size = Size(spineWidth, h)
-                        )
+                        val spineSize = Size(spineWidth, h)
+
+                        onDrawBehind {
+                            drawRect(color = PaperPageBase)
+                            drawRect(brush = cornerVignette)
+                            drawRect(
+                                brush = spineBrush,
+                                topLeft = Offset.Zero,
+                                size = spineSize
+                            )
+                        }
                     }
                 }
             }
+    ) {
+        val verticalPadding = if (state == PassportSurfaceState.Cover) 24.dp else 28.dp
 
-            // Proportional padding based on dimensions
-            val horizontalPadding = width * 0.06f
-            val verticalPadding = if (state == PassportSurfaceState.Cover) height * 0.035f else height * 0.09f
-
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = horizontalPadding, vertical = verticalPadding),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                if (state == PassportSurfaceState.Cover) {
-                    val emblemSize = minOf(width, height) * 0.12f
-                    Box(
-                        modifier = Modifier
-                            .size(emblemSize)
-                            .clip(RoundedCornerShape(emblemSize / 2f))
-                            .background(BurgundyPrimary)
-                            .border(1.5.dp, AgedGold, RoundedCornerShape(emblemSize / 2f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Verified,
-                            contentDescription = "Passport Emblem",
-                            tint = AgedGold,
-                            modifier = Modifier.size(emblemSize * 0.55f)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(height * 0.015f))
-
-                    if (title != null) {
-                        Text(
-                            text = title.uppercase(),
-                            style = MaterialTheme.typography.headlineMedium.copy(
-                                fontFamily = FontFamily.Serif,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 2.5.sp
-                            ),
-                            color = AgedGold,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-
-                    if (subtitle != null) {
-                        Spacer(modifier = Modifier.height(height * 0.005f))
-                        Text(
-                            text = subtitle.uppercase(),
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontFamily = FontFamily.Serif,
-                                letterSpacing = 1.5.sp
-                            ),
-                            color = ParchmentCream.copy(alpha = 0.85f),
-                            textAlign = TextAlign.Center
-                        )
-                    }
-
-                    if (title != null || subtitle != null) {
-                        Spacer(modifier = Modifier.height(height * 0.02f))
-                    }
-                } else {
-                    if (title != null) {
-                        Text(
-                            text = title.uppercase(),
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontFamily = FontFamily.Serif,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 1.2.sp
-                            ),
-                            color = EspressoText,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = height * 0.015f)
-                        )
-                    }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = verticalPadding),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            if (state == PassportSurfaceState.Cover) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(BurgundyPrimary)
+                        .border(1.5.dp, AgedGold, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Verified,
+                        contentDescription = "Passport Emblem",
+                        tint = AgedGold,
+                        modifier = Modifier.size(26.dp)
+                    )
                 }
 
-                content()
+                Spacer(modifier = Modifier.height(10.dp))
+
+                if (title != null) {
+                    Text(
+                        text = title.uppercase(),
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 2.5.sp
+                        ),
+                        color = AgedGold,
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+                if (subtitle != null) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = subtitle.uppercase(),
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            letterSpacing = 1.5.sp
+                        ),
+                        color = ParchmentCream.copy(alpha = 0.85f),
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+                if (title != null || subtitle != null) {
+                    Spacer(modifier = Modifier.height(14.dp))
+                }
+            } else if (title != null) {
+                Text(
+                    text = title.uppercase(),
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.2.sp
+                    ),
+                    color = EspressoText,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 12.dp)
+                )
             }
+
+            content()
         }
     }
 }
@@ -242,9 +238,7 @@ fun PassportSurfaceCoverPreview() {
             ) {
                 Text(
                     text = "Please present your passport to immigration or stamp collection.",
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontFamily = FontFamily.Serif
-                    ),
+                    style = MaterialTheme.typography.bodyMedium,
                     color = ParchmentCream,
                     textAlign = TextAlign.Center
                 )
@@ -271,17 +265,13 @@ fun PassportSurfacePaperPagePreview() {
             ) {
                 Text(
                     text = "Page 12 - Visas issued by the Ministry of Exploration.",
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontFamily = FontFamily.Serif
-                    ),
+                    style = MaterialTheme.typography.bodyMedium,
                     color = EspressoText
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = "• Tokyo, Japan - April 2024\n• Paris, France - September 2025",
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        fontFamily = FontFamily.Serif
-                    ),
+                    style = MaterialTheme.typography.bodySmall,
                     color = EspressoText
                 )
             }

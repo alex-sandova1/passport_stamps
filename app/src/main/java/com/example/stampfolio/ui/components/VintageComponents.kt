@@ -1,6 +1,7 @@
 package com.example.stampfolio.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -56,6 +57,9 @@ enum class VintageButtonStyle {
     OUTLINE_PARCHMENT
 }
 
+private val VintageButtonShape = RoundedCornerShape(8.dp)
+private val VintageTextFieldShape = RoundedCornerShape(6.dp)
+
 /**
  * Reusable VintageButton with burgundy or gold embossed styling, gold border, and serif typography.
  */
@@ -90,9 +94,9 @@ fun VintageButton(
         onClick = onClick,
         modifier = modifier
             .heightIn(min = 48.dp)
-            .shadow(4.dp, RoundedCornerShape(8.dp)),
+            .shadow(4.dp, VintageButtonShape),
         enabled = enabled,
-        shape = RoundedCornerShape(8.dp),
+        shape = VintageButtonShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             contentColor = contentColor,
@@ -128,7 +132,8 @@ fun VintageButton(
 }
 
 /**
- * Reusable VintageTextField with parchment background, subtle gold/brown borders, and serif labels.
+ * Reusable VintageTextField with parchment background, gold border, serif typography,
+ * and built-in error supportingText support.
  */
 @Composable
 fun VintageTextField(
@@ -137,22 +142,21 @@ fun VintageTextField(
     modifier: Modifier = Modifier,
     label: String? = null,
     placeholder: String? = null,
+    supportingText: String? = null,
     leadingIcon: ImageVector? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
+    readOnly: Boolean = false,
     isError: Boolean = false,
-    singleLine: Boolean = true,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    singleLine: Boolean = true
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier
-            .fillMaxWidth()
-            .shadow(1.dp, RoundedCornerShape(6.dp)),
-        enabled = true,
-        readOnly = false,
+        modifier = modifier.fillMaxWidth(),
+        readOnly = readOnly,
         textStyle = LocalTextStyle.current.copy(
             fontFamily = FontFamily.Serif,
             fontSize = 16.sp,
@@ -163,11 +167,13 @@ fun VintageTextField(
                 Text(
                     text = text.uppercase(),
                     style = MaterialTheme.typography.labelMedium.copy(
-                        fontFamily = FontFamily.Serif,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.2.sp
                     ),
-                    color = EspressoTokenColor()
+                    color = EspressoText,
+                    modifier = Modifier
+                        .background(ParchmentCream, RoundedCornerShape(4.dp))
+                        .padding(horizontal = 4.dp)
                 )
             }
         },
@@ -175,10 +181,16 @@ fun VintageTextField(
             {
                 Text(
                     text = text,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontFamily = FontFamily.Serif,
-                        color = CharcoalMuted.copy(alpha = 0.7f)
-                    )
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = CharcoalMuted.copy(alpha = 0.7f)
+                )
+            }
+        },
+        supportingText = supportingText?.let { text ->
+            {
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.bodySmall
                 )
             }
         },
@@ -197,7 +209,7 @@ fun VintageTextField(
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         singleLine = singleLine,
-        shape = RoundedCornerShape(6.dp),
+        shape = VintageTextFieldShape,
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = AgedGold,
             unfocusedBorderColor = GoldLeaf.copy(alpha = 0.7f),
@@ -206,13 +218,11 @@ fun VintageTextField(
             focusedLabelColor = AgedGold,
             unfocusedLabelColor = EspressoText,
             errorBorderColor = MaterialTheme.colorScheme.error,
+            errorSupportingTextColor = MaterialTheme.colorScheme.error,
             cursorColor = EspressoText
         )
     )
 }
-
-@Composable
-private fun EspressoTokenColor() = EspressoText
 
 /**
  * Reusable PassportCoverContainer backed by PassportSurface (Cover state).
@@ -303,7 +313,7 @@ fun PassportCoverPreview() {
                 Text(
                     text = "Welcome to Keepsake Passport. Please present your credentials.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = EspressoText
+                    color = ParchmentCream
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 VintageButton(

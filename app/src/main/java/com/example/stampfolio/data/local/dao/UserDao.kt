@@ -36,9 +36,6 @@ interface UserDao {
     @Query("SELECT * FROM users WHERE username = :usernameOrEmail OR email = :usernameOrEmail LIMIT 1")
     suspend fun getUserByUsernameOrEmail(usernameOrEmail: String): UserEntity?
 
-    @Query("SELECT * FROM users WHERE (username = :usernameOrEmail OR email = :usernameOrEmail) AND password = :password LIMIT 1")
-    suspend fun authenticate(usernameOrEmail: String, password: String): UserEntity?
-
     @Query("DELETE FROM users")
     suspend fun deleteAllUsers()
 }

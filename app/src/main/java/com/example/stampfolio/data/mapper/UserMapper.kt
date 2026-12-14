@@ -9,19 +9,19 @@ fun UserEntity.toDomain(): User {
         fullName = fullName,
         username = username,
         email = email,
-        password = password,
+        password = "",
         countryOfOrigin = countryOfOrigin,
         createdAt = createdAt
     )
 }
 
-fun User.toEntity(): UserEntity {
+fun User.toEntity(passwordHash: String = password): UserEntity {
     return UserEntity(
         id = id,
         fullName = fullName,
         username = username,
         email = email,
-        password = password,
+        password = passwordHash,
         countryOfOrigin = countryOfOrigin,
         createdAt = createdAt
     )

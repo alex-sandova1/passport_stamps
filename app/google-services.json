@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "787395331676",
+    "project_id": "travelstamps-fe133",
+    "storage_bucket": "travelstamps-fe133.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:787395331676:android:4d74019d184f1eb2e9c899",
+        "android_client_info": {
+          "package_name": "com.example.stampfolio"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "787395331676-ntgmk7k9nugcspl8na9uin166ldgghaq.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAj-GKb7fJKYAhwaIVjGXoz0RAz-Cx_-RE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "787395331676-ntgmk7k9nugcspl8na9uin166ldgghaq.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
